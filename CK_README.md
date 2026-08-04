@@ -9,7 +9,38 @@
 	- created short script to do this: CK_preprocessing.mat
 5) you need the cruise hydrofiles to be in their original format
 
-# to run without GUI:
+# setup for a new cruise: create .mat file
+1. download the cruise hydrofile in its original format
+2. set up the cruise_folder: goshipxovers/33RO20230413/ (replace with cruise expocode)
+3. download the cruise hydrofile from CCHDO. Remove the headers such that the first row is the column names. Save as goshipxovers/33RO20230413/33RO20230413.csv
+4. from the directory containing `GSreadreformatted.m`, run 
+```matlab
+cruise_folder = 'goshipxovers/33RO20230413';
+GSreadreformatted(cruise_folder);
+```
+
+# to run against full GLODAP dataset: run_2QC_toolbox_without_GUI
+1. add paths to m_map, seawater, and 2nd_QC_tool paths
+```matlab
+addpath '/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu/My Drive/postdoc_research/code/m_map'; warning off
+addpath '/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu/My Drive/postdoc_research/code/seawater_ver3_3.1'; warning off
+addpath '/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu/My Drive/postdoc_research/code/2nd_QC_tool'; warning off
+```
+2. update path to GLODAP dataset
+```matlab
+ref_path='/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu/My Drive/postdoc_research/data/GLODAP';
+```
+3. update path to cruise data
+```matlab
+data_folder='/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu/My Drive/postdoc_research/code/2nd_QC_tool/goshipxovers/33RO20230413';
+```
+4. update param of interest
+```matlab
+param={'SALNTY'};
+```
+5. from the directory containing `run_2QC_toolbox_without_GUI.m`, run `run_2QC_toolbox_without_GUI.m`
+
+# to run against N2O dataset: GSrun_2QC_toolbox_without_GUI.m
 1. add paths to m_map, seawater, and 2nd_QC_tool paths
 2. update path to GLODAP dataset
 3. update path to cruise data

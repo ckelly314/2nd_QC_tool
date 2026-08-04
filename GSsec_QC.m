@@ -1,4 +1,4 @@
-function GSsec_QC(fid,path,ref_path,ref_name,ref_PARAM,input,paramrng,folder,parameter,expocode,ratio,latlim,mindepth,Y,minlat,maxlat,minlon,maxlon)
+function GSsec_QC(fid,path,ref_path,ref_name,ref_PARAM,input,paramrng,folder,parameter,expocode,ratio,latlim,mindepth,Y,minlat,maxlat,minlon,maxlon,crossover)
 
 % Function to perform cross-over analysis of hydrographic data 
 % INPUT:      path      Pathway to the directory where the cruise file you
@@ -81,22 +81,33 @@ param1=input(:,6);  press1=input(:,4); flag1=input(:,7);
 xoverresultsfolder = 'goshipxovers';
 
 if strcmp(folder,expocode)==1
-mkdir([xoverresultsfolder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29)]);
+%mkdir([xoverresultsfolder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29)]);
+mkdir([xoverresultsfolder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29)]);
 else
-mkdir([xoverresultsfolder filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29)]);
+%mkdir([xoverresultsfolder filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29)]);
+mkdir([xoverresultsfolder filesep folder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29)]);
 end
 
 if strcmp(folder,expocode)==1
 
-ss=cat(2,[xoverresultsfolder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_Xresults',' RESULT');
-SS=cat(2,[xoverresultsfolder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_XID',' ID');
-ss_fig=cat(2,[xoverresultsfolder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep,param{parameter}],filesep,expocode,'___',param{parameter},'___Xresults.png');
+%ss=cat(2,[xoverresultsfolder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_Xresults',' RESULT');
+%SS=cat(2,[xoverresultsfolder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_XID',' ID');
+%ss_fig=cat(2,[xoverresultsfolder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep,param{parameter}],filesep,expocode,'___',param{parameter},'___Xresults.png');
+
+ss=cat(2,[xoverresultsfolder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_Xresults',' RESULT');
+SS=cat(2,[xoverresultsfolder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_XID',' ID');
+ss_fig=cat(2,[xoverresultsfolder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep,param{parameter}],filesep,expocode,'___',param{parameter},'___Xresults.png');
 
 else
 
-ss=cat(2,[xoverresultsfolder filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_Xresults',' RESULT');
-SS=cat(2,[xoverresultsfolder filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_XID',' ID');
-ss_fig=cat(2,[xoverresultsfolder filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep,param{parameter}],filesep,expocode,'___',param{parameter},'___Xresults.png');
+%ss=cat(2,[xoverresultsfolder filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_Xresults',' RESULT');
+%SS=cat(2,[xoverresultsfolder filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_XID',' ID');
+%ss_fig=cat(2,[xoverresultsfolder filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep,param{parameter}],filesep,expocode,'___',param{parameter},'___Xresults.png');
+
+ss=cat(2,[xoverresultsfolder filesep folder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_Xresults',' RESULT');
+SS=cat(2,[xoverresultsfolder filesep folder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_XID',' ID');
+ss_fig=cat(2,[xoverresultsfolder filesep folder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep,param{parameter}],filesep,expocode,'___',param{parameter},'___Xresults.png');
+
 end
 
 
@@ -255,7 +266,7 @@ for i=1:length(refcruiseno)
     
     
     %% RUN THE 2QC XOVER ANALYSIS
-    [diff, stdw] = GSxover_2ndQC(fid,path,parameter,paramrng,folder,expocode,mindepth,latlim,Y);
+    [diff, stdw] = GSxover_2ndQC(fid,path,parameter,paramrng,folder,expocode,mindepth,latlim,Y, lat1, lon1, lat2, lon2, W, lat1a, lon1a, crossover);
     % don't save out results for cruise vs. itself control
 
     %disp(STAT1)
@@ -282,6 +293,7 @@ for i=1:length(refcruiseno)
     ryr=round(mean(refyr,'omitnan')); refjd=datenum(ryr,min(refmnth),min(refdy))-datenum(ryr-1,12,31);
     rmn=[num2str(0) '.' num2str(refjd)];rmn=str2num(rmn);
     XYR=ryr+rmn; XYR(XYR<1970)=nan;
+    %disp(['Final XYR: ' num2str(XYR, '%.6f')])  % check Julian Day calculation
     RE=[diff stdw ratio XYR];
     RESULT=[RESULT ; RE];
     end
@@ -294,12 +306,20 @@ eval(['save  ' SS]);
 
 %% Make a plot of the average xover results.
 if strcmp(folder,expocode)==1
-ss=cat(2,[path filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_Xresults.mat');
-SS=cat(2,[path filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_XID.mat');
+%ss=cat(2,[path filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_Xresults.mat');
+%SS=cat(2,[path filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_XID.mat');
+
+ss=cat(2,[path filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_Xresults.mat');
+SS=cat(2,[path filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_XID.mat');
+
 ss_tit=cat(2,param{parameter},' Crossovers ',expo1,' vs. ',refdata);
 else
-ss=cat(2,[path filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_Xresults.mat');
-SS=cat(2,[path filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_XID.mat');
+%ss=cat(2,[path filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_Xresults.mat');
+%SS=cat(2,[path filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_XID.mat');
+
+ss=cat(2,[path filesep folder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_Xresults.mat');
+SS=cat(2,[path filesep folder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter},'_XID.mat');
+
 ss_tit=cat(2,param{parameter},' Crossovers ',expo1,' vs. ',refdata);
 end
 

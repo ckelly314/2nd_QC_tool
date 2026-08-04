@@ -1,4 +1,4 @@
-function [diff, stdw] = GSxover_2ndQC(fid,path,parameter,paramrng,folder,expocode,mindepth,latlim,Y)
+function [diff, stdw] = GSxover_2ndQC(fid,path,parameter,paramrng,folder,expocode,mindepth,latlim,Y, lat1, lon1, lat2, lon2, W, lat1a, lon1a, crossover)
 % 
 % The profiles are interpolated using Piecewise Cubic Hermite Interpolating, 
 % and then averaged to a average profile for each cruise. Note that for less than 3 data
@@ -63,12 +63,19 @@ diff=NaN;  stdw=NaN; xyr=NaN;
 xoverresultsfolder = 'goshipxovers';
 
 if strcmp(folder,expocode)==1
-mkdir([xoverresultsfolder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter});
-plotname=cat(2,[xoverresultsfolder  filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep param{parameter}],filesep,expo1,'___',expo2,'___',param{parameter},'___Xover');
+%mkdir([xoverresultsfolder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter});
+%plotname_dir = [xoverresultsfolder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep param{parameter}];
 
+mkdir([xoverresultsfolder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter});
+plotname_dir = [xoverresultsfolder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep param{parameter}];
+plotname=cat(2,plotname_dir,filesep,expo1,'___',expo2,'___',param{parameter},'___Xover');
 else
-mkdir([xoverresultsfolder  filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter});
-plotname=cat(2,[xoverresultsfolder filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep param{parameter}],filesep,expo1,'___',expo2,'___',param{parameter},'___Xover');
+%mkdir([xoverresultsfolder  filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter});
+%plotname_dir = [xoverresultsfolder filesep folder filesep expocode filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep param{parameter}];
+
+mkdir([xoverresultsfolder  filesep folder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep],param{parameter});
+plotname_dir = [xoverresultsfolder filesep folder filesep num2str(crossover) filesep Y filesep num2str(mindepth) 'm_' num2str(latlim) 'degrees' filesep datestr(now,29) filesep param{parameter}];
+plotname=cat(2,plotname_dir,filesep,expo1,'___',expo2,'___',param{parameter},'___Xover');
 end
 
 diffmin=[-12 -10 0.8 0.8 0.8 0.8 -0.015 -0.015 0.8 -0.015 -1 0.8 0.8 0.8 0.8]; % lower x-limit for offset profile. columns are the different parameters
@@ -308,4 +315,99 @@ addormul=[1 1 2 2 2 2 1 1 2 1 1 2 2 2 2]; % 1=additiive offset; 2=multiplicative
    orient tall
    eval(['print -dpng -r300  ' plotname '.png']);
 %    eval(['print -dpdf ' plotname '.pdf']);
-   
+
+% Add this code at the end of GSxover_2ndQC.m to save figure data
+% Save all necessary variables for Python figure recreation
+
+% Create output structure with all necessary data
+figdata = struct();
+
+% Basic cruise information
+figdata.expo1 = expo1;
+figdata.expo2 = expo2;
+figdata.parameter_name = param{parameter};
+figdata.parameter_number = parameter;
+
+% Station data for maps
+figdata.lat1 = lat1;  % Full cruise 1 track (passed as parameter)
+figdata.lon1 = lon1;  % Full cruise 1 track (passed as parameter)
+figdata.lat2 = lat2;  % Full cruise 2 track (global variable)
+figdata.lon2 = lon2;  % Full cruise 2 track (global variable)
+figdata.lat1a = lat1a;  % crossover stations only (global variable)
+figdata.lon1a = lon1a;  % crossover stations only (global variable)
+figdata.lat2_xover = lat2(W);  % reference crossover stations (using passed W)
+figdata.lon2_xover = lon2(W);  % reference crossover stations (using passed W)
+
+% Profile data
+figdata.param1a = param1a;
+figdata.dens1a = dens1a;
+figdata.param2 = param2;
+figdata.dens2 = dens2;
+figdata.paramrng = paramrng;
+figdata.imin = imin;
+figdata.imax = imax;
+
+% Individual station profiles for lines
+figdata.station_profiles_1 = {};
+figdata.station_profiles_2 = {};
+ustat = unique(stat1a);
+for i = 1:length(ustat)
+    F = find(stat1a == ustat(i));
+    if ~isempty(F)
+        P = intprofile(param1a(F), dens1a(F), press1a(F), intdens);
+        figdata.station_profiles_1{i} = P;
+    else
+        figdata.station_profiles_1{i} = [];
+    end
+end
+
+ustat = unique(stat2);
+for i = 1:length(ustat)
+    F = find(stat2 == ustat(i));
+    if ~isempty(F)
+        P = intprofile(param2(F), dens2(F), press2(F), intdens);
+        figdata.station_profiles_2{i} = P;
+    else
+        figdata.station_profiles_2{i} = [];
+    end
+end
+
+% Difference profile data
+figdata.PARmean = PARmean;
+figdata.PARstd = PARstd;
+figdata.ude = ude;
+figdata.diff = diff;
+figdata.stdw = stdw;
+figdata.diffmin = diffmin(parameter);
+figdata.diffmax = diffmax(parameter);
+figdata.addormul = addormul(parameter);
+
+% Statistics for text annotations
+LL = find(~isnan(param1a)); 
+figdata.nn1 = length(LL);
+LL = find(~isnan(param2)); 
+figdata.nn2 = length(LL);
+figdata.dis = latlim * 60 * 1.851;
+figdata.tt1 = length(unique(stat1a));
+figdata.tt2 = length(unique(stat2));
+
+% Y-axis information
+figdata.ordin_parameter = ordin(parameter);
+figdata.intdens = intdens;
+
+% Map boundaries for detailed view
+figdata.latmin_detail = min(lat1a-5);
+figdata.latmax_detail = max(lat1a+5);
+figdata.lonmin_detail = min(lon1a-5);
+figdata.lonmax_detail = max(lon1a+5);
+
+% Global map center
+figdata.latcenter = mean([min(lat1) max(lat1)], 'omitnan') + 0.002;
+figdata.loncenter = mean([min(lon1) max(lon1)], 'omitnan') + 0.002;
+
+% Save to file
+save_filename = sprintf('%s_vs_%s_%s_figdata.mat', expo1, expo2, param{parameter});
+save_path = fullfile(plotname_dir, save_filename);  % Use the same directory as plots
+save(save_path, 'figdata');
+
+fprintf('Figure data saved to: %s\n', save_path);

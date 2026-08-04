@@ -14,9 +14,12 @@ ref_path='/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu
 xoverpath = '/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu/My Drive/postdoc_research/code/2nd_QC_tool/goshipxovers';
 
 
-crossovers = readtable('goshipxovers/crossovers.csv');
+crossovers = readtable('goshipxovers/crossovers.xlsx');
 s = size(crossovers);
-for i=1:3 %s(1)
+%for i=1:2:s(1)
+%    disp(i/2)
+i = 17;
+crossover = crossovers.CROSSOVER(i);
 expocode = crossovers.EXPOCODE{i};
 mindepth = crossovers.mindepth(i);
 maxdist = crossovers.maxdist(i);
@@ -26,8 +29,8 @@ lonbox = [crossovers.lon1(i) crossovers.lon2(i)];
 data_folder = sprintf('%s%s%s', xoverpath, filesep, expocode);
 
 y_param='density (i.e. sigma4)';
-param={'N2O'};
+param={'CTDSAL', 'THETA', 'CTDOXY', 'OXYGEN', 'CFC_11', 'CFC_12', 'N2O'};
 
-GSrun_2QC_toolbox_wrapper(ref_path, data_folder, mindepth, maxdist, y_param, param, latbox, lonbox, false)
+GSrun_2QC_toolbox_wrapper(ref_path, data_folder, mindepth, maxdist, y_param, param, latbox, lonbox, true, crossover)
 
-end
+%end

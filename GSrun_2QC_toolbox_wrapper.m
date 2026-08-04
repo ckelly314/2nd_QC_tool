@@ -1,4 +1,4 @@
-function GSrun_2QC_toolbox_wrapper(ref_path, data_folder, mindepth, maxdist, y_param, param, latbox, lonbox, closeplots)
+function GSrun_2QC_toolbox_wrapper(ref_path, data_folder, mindepth, maxdist, y_param, param, latbox, lonbox, closeplots, crossover)
 
 %% -----------------------------------------------------------------------
 %% DO NOT CHANGE ANYTHING BELOW THIS!!!
@@ -87,6 +87,6 @@ else
 end
 
 % call function with latbox and lonbox:
-GStoolbox_2QC(fid,path,ref_path,ref_name,folder,mindepth,latlim,P,surface,Y, latbox, lonbox, closeplots)
+GStoolbox_2QC(fid,path,ref_path,ref_name,folder,mindepth,latlim,P,surface,Y, latbox, lonbox, closeplots, crossover)
 
 end

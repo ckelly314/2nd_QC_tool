@@ -88,11 +88,11 @@ ref_path='/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu
 % string, eg 06MS20081031).  The data file MUST have the exact same name as
 % the folder it is placed in (ie. the expocode of the cruise)
 
-data_folder='/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu/My Drive/postdoc_research/code/2nd_QC_tool/goshipxovers/320620180309';  % DO NOT INCLUDE A FILE SEPARATOR ( \ OR /) AT THE END OF THE PATH!
+data_folder='/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu/My Drive/postdoc_research/code/2nd_QC_tool/goshipxovers/33RO20230413';  % DO NOT INCLUDE A FILE SEPARATOR ( \ OR /) AT THE END OF THE PATH!
 
 % change the default minimum depth and maximum distance only when you have good reason to believe it is necessary
 % results will be saved in a different folder if you change one or both of these
-mindepth=2000;
+mindepth=1500;
 maxdist=2;
 
 % you can do the crossover analysis on either density surfaces (default) or on pressure surfaces
@@ -105,13 +105,15 @@ y_param='density (i.e. sigma4)';
 % if you do not want to run all, then remove those that do not apply
 % DO NOT CHANGE THE VARIABLE NAMES
 % DO NOT ADD VARIABLE NAMES
-% param={'TCARBN', 'ALKALI', 'OXYGEN', 'NITRAT', 'PHSPHT', 'SILCAT', 'SALNTY', 'CTDSAL', 'CTDOXY','PH','THETA'};
+% param={'TCARBN', 'ALKALI', 'OXYGEN', 'CTDOXY','NITRAT', 'PHSPHT', 'SILCAT', 'SALNTY', 'CTDSAL','PH','THETA', 'CFC_11', 'CFC_12',};
 param={'N2O'};
 
 % option to define bounds of the box manually
-% comment out these lines if you want to use clickable map instead
-latbox = [-72.51 -62.51]; % format: [south north] e.g. [-70 -60]
-lonbox = [205.01 215.01]; % format: [west east] e.g. [240 290]
+% replace with empty brackets if you want to use clickable map instead
+latbox = []; %[15 25]; % format: [south north] e.g. [-70 -60]
+lonbox = [];% [-33.55 -24]; % format: [west east] e.g. [240 290]
+
+crossover = '33RO20230413'; % designate either a specific crossover number or use the cruise expocode to save in the same dir as GLODAP xovers
 
 %% -----------------------------------------------------------------------
 %% DO NOT CHANGE ANYTHING BELOW THIS!!!
@@ -200,4 +202,4 @@ else
 end
 
 % call function with latbox and lonbox:
-GStoolbox_2QC(fid,path,ref_path,ref_name,folder,mindepth,latlim,P,surface,Y, latbox, lonbox, false)
+GStoolbox_2QC(fid,path,ref_path,ref_name,folder,mindepth,latlim,P,surface,Y, latbox, lonbox, false, crossover)

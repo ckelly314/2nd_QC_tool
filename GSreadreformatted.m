@@ -80,13 +80,36 @@ for var = VARS2USE
     end
 end
 
+%Split date
+date_dt = datetime(string(DATE), 'InputFormat', 'yyyyMMdd');
+MONTH = month(date_dt);
+DAY = day(date_dt);
+YEAR = year(date_dt);
+
+%Calculate theta, sigma
+if ~ isempty(SALNTY) % 29HE20130320/A17 does not have SALNTY in hydrofile, not sure why
+THETA=sw_ptmp(SALNTY, CTDTMP, CTDPRS, 0);
+SIGMA=sw_pden(SALNTY, CTDTMP, CTDPRS, 0);
+SIGMA_1=sw_pden(SALNTY, CTDTMP, CTDPRS, 1000);
+SIGMA_2=sw_pden(SALNTY, CTDTMP, CTDPRS, 2000);
+SIGMA_3=sw_pden(SALNTY, CTDTMP, CTDPRS, 3000);
+SIGMA_4=sw_pden(SALNTY, CTDTMP, CTDPRS, 4000);
+else % use CTD salinities instead of bottle salinities if needed
+THETA=sw_ptmp(CTDSAL, CTDTMP, CTDPRS, 0);
+SIGMA=sw_pden(CTDSAL, CTDTMP, CTDPRS, 0);
+SIGMA_1=sw_pden(CTDSAL, CTDTMP, CTDPRS, 1000);
+SIGMA_2=sw_pden(CTDSAL, CTDTMP, CTDPRS, 2000);
+SIGMA_3=sw_pden(CTDSAL, CTDTMP, CTDPRS, 3000);
+SIGMA_4=sw_pden(CTDSAL, CTDTMP, CTDPRS, 4000);
+end
+
 % Create legacy-style save path
 outputname = fullfile(cruise_folder, [cruise_folder(end-11:end) '.mat']);
 
 % Save all variables individually, same as original script
 save(outputname, VARS2USE{:});
 % check to make sure we have all the variables we need
-disp(who)
+
 disp('.mat file created')
 
 end

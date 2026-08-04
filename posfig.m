@@ -31,7 +31,7 @@ end
 set(fignumb,'papertype','a4','paperunits','centimeters','paperposition',[0 0 14.8 19.6]);
 set(fignumb,'Papertype','A4');set(gca,'fontname','arial','fontsize',8)
 
-whitebg(fignumb,'w'); clf;
+set(fignumb,'Color','w'); clf;
 
 if iexst~=1,
   Pos(1)=Pos(1)-fact*(fignumb-1);

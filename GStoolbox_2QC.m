@@ -1,4 +1,4 @@
-function GStoolbox_2QC(fid,PATH,ref_path,ref_name,folder,mindepth,latlim,P,surface,Y, latbox, lonbox, closeplots)
+function GStoolbox_2QC(fid,PATH,ref_path,ref_name,folder,mindepth,latlim,P,surface,Y, latbox, lonbox, closeplots, crossover)
 %
 % Function to initialize the crossover analysis.  This function loads the 
 % data file; removes data with flags
@@ -129,29 +129,35 @@ path=PATH;
         end
        
         % identify range in the parameter to use for making the figures nicer
-        parnans=parameter(CTDPRS>mindepth); parnans(parameter<-5)=nan;
-        if p==4 | p==5 | p==7 | p==8 | p==10 | p==11 % nitrate, phosphate, salinities, pH, theta
-        paramrng=[min(parnans)-0.1 max(parnans)+0.1];
-        elseif p==6 | p==12 % silicate, DOC
-        paramrng=[min(parnans)-2 max(parnans)+2];
-        elseif p==13 | p==14 % CFCs
-        paramrng=[min(parnans)-0.25 max(parnans)+0.25];
-        else % tco2, alk, oxygens
-        paramrng=[min(parnans)-5 max(parnans)+5];
-        end
-        clear parnans
-        
-        % calculate sigma-4
-        if isempty(CTDSAL(isfinite(CTDSAL))) | ratio==0
-            pdens=(sw_pden(SALNTY,CTDTMP,CTDPRS,4000))-1000;
+        s = size(parameter);
+        if s(1) > 0
+            parnans=parameter(CTDPRS>mindepth); parnans(parameter<-5)=nan;
+            if p==4 | p==5 | p==7 | p==8 | p==10 | p==11 % nitrate, phosphate, salinities, pH, theta
+            paramrng=[min(parnans)-0.1 max(parnans)+0.1];
+            elseif p==6 | p==12 % silicate, DOC
+            paramrng=[min(parnans)-2 max(parnans)+2];
+            elseif p==13 | p==14 % CFCs
+            paramrng=[min(parnans)-0.25 max(parnans)+0.25];
+            else % tco2, alk, oxygens
+            paramrng=[min(parnans)-5 max(parnans)+5];
+            end
+            clear parnans
+            
+            % calculate sigma-4
+            if isempty(CTDSAL(isfinite(CTDSAL))) | ratio==0
+                pdens=(sw_pden(SALNTY,CTDTMP,CTDPRS,4000))-1000;
+            else
+                pdens=(sw_pden(CTDSAL,CTDTMP,CTDPRS,4000))-1000;
+            end
+            % create input matrix
+            input=[STNNBR LATITUDE LONGITUDE CTDPRS pdens parameter flagg]; clear parameter flagg
+    
+            % run the Xover toolbox
+            GSsec_QC(fid,path,ref_path,ref_name,ref_PARAM,input,paramrng,folder,p,expocode,ratio,latlim,mindepth,Y,minlat,maxlat,minlon,maxlon,crossover);
         else
-            pdens=(sw_pden(CTDSAL,CTDTMP,CTDPRS,4000))-1000;
+            disp( data_PARAM{p})
+            disp('data not found')
         end
-        % create input matrix
-        input=[STNNBR LATITUDE LONGITUDE CTDPRS pdens parameter flagg]; clear parameter flagg
-
-        % run the Xover toolbox
-        GSsec_QC(fid,path,ref_path,ref_name,ref_PARAM,input,paramrng,folder,p,expocode,ratio,latlim,mindepth,Y,minlat,maxlat,minlon,maxlon); 
         end    
     end
 
