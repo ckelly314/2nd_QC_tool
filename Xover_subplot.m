@@ -67,12 +67,12 @@ end
 ylabel('Offset');
 
 % add information about the weighted mean offset
-absoffset=abs(RESULT(F,1));
+%absoffset=abs(RESULT(F,1)); % dead code - doesn't get used
 
 medel=sum(RESULT(F,1)./RESULT(F,2).^2)/sum(1./RESULT(F,2).^2); % weighted mean
 smedel=sqrt(1./sum(RESULT(F,2).^-2)); % standard deviation of weighted mean
 plot(xlim,[medel medel],'r-');hold on;plot(xlim,[medel-smedel medel-smedel],'r--');hold on;plot(xlim,[medel+smedel medel+smedel],'r--');hold on;
-mm=sprintf('Weighted mean of the absolute offset = %3.2f %s %3.2f',medel,char(177),smedel);
+mm=sprintf('Weighted mean offset = %6.4f %s %6.4f',medel,char(177),smedel);
 % text(yrs(1)+0.5,max(ylim)-(0.55*(max(ylim)-min(ylim))),mm,'fontsize',Mfs,'color','r');
 text(0.5,max(ylim)-(0.55*(max(ylim)-min(ylim))),mm,'fontsize',Mfs,'color','r');
 
