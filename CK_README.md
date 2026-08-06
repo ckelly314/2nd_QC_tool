@@ -19,6 +19,8 @@ cruise_folder = 'goshipxovers/33RO20230413';
 GSreadreformatted(cruise_folder);
 ```
 
+NOTE: `CKpreprocessing.m` is a legacy script that loops through crossovers when they were individually numbered.
+
 # to run against full GLODAP dataset: run_2QC_toolbox_without_GUI
 1. add paths to m_map, seawater, and 2nd_QC_tool paths
 ```matlab
@@ -34,9 +36,9 @@ ref_path='/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu
 ```matlab
 data_folder='/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu/My Drive/postdoc_research/code/2nd_QC_tool/goshipxovers/33RO20230413';
 ```
-4. update param of interest
+4. to use my plug-in, update the params of interest to:
 ```matlab
-param={'SALNTY'};
+param={'SALNTY', 'OXYGEN', 'THETA', 'NITRAT', 'CTDSAL', 'CTDOXY', 'TCARBN'};
 ```
 5. from the directory containing `run_2QC_toolbox_without_GUI.m`, run `run_2QC_toolbox_without_GUI.m`
 
