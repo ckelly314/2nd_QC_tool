@@ -118,12 +118,12 @@ ref_path='/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu
 % string, eg 06MS20081031).  The data file MUST have the exact same name as
 % the folder it is placed in (ie. the expocode of the cruise)
 
-data_folder='/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu/My Drive/postdoc_research/code/2nd_QC_tool/goshipxovers/33RO20230413';  % DO NOT INCLUDE A FILE SEPARATOR ( \ OR /) AT THE END OF THE PATH!
+data_folder='/Users/colette/Library/CloudStorage/GoogleDrive-colette.kelly@whoi.edu/My Drive/postdoc_research/code/2nd_QC_tool/goshipxovers/096U20180111';  % DO NOT INCLUDE A FILE SEPARATOR ( \ OR /) AT THE END OF THE PATH!
 
 % change the default minimum depth and maximum distance only when you have good reason to believe it is necessary
 % results will be saved in a different folder if you change one or both of these
 mindepth=1500;
-maxdist=2;
+maxdist=5;
 
 % you can do the crossover analysis on either density surfaces (default) or on pressure surfaces
 % if you know that density surfaces will not work (eg the region is very homoneneous or there are temporal trends in salinity change this to 'pressure'
@@ -143,7 +143,7 @@ param={'THETA', 'SALNTY', 'OXYGEN', 'NITRAT', 'TCARBN', 'N2O'};
 latbox = []; %[15 25]; % format: [south north] e.g. [-70 -60]
 lonbox = [];% [-33.55 -24]; % format: [west east] e.g. [240 290]
 
-crossover = '33RO20230413_N2Oref'; % designate either a specific crossover number or use the cruise expocode to save in the same dir as GLODAP xovers
+crossover = '096U20180111_N2Oref'; % designate either a specific crossover number or use the cruise expocode to save in the same dir as GLODAP xovers
 
 % !! READ THIS NOW THAT param INCLUDES MORE THAN N2O !!
 % GSsec_QC.m roots its output at 'crossover' (line 85) exactly where sec_QC.m

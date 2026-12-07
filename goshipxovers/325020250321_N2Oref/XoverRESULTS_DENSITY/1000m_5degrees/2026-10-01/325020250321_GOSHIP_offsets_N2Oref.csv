@@ -1,0 +1,7 @@
+expocode,param,surface,mindepth_m,maxdist_deg,run_date,n_xover,offset_type,units,offset,ci95_lo,ci95_hi,ci95_halfwidth,se,se_mode,se_spread,se_formal,formal_only,tcrit,dof,null_value,distinguishable_from_null,offset_native,ci95_lo_native,ci95_hi_native,cruise_year,trend_per_yr_separation,trend_se,trend_significant,offset_at_zero_separation,t0_ci95_lo,t0_ci95_hi,sep_min_yr,sep_max_yr,accuracy_standard,accuracy_score,verdict,glodap_threshold,offset_robust_scatter,median_offset,min_offset,max_offset,wmean_of_abs_offsets,worst_ref_cruise,worst_offset,flags
+325020250321,THETA,pressure,1000,5,2026-10-01,0,additive,degC,,,,,,stdw,,,no,,,0,no,,,,2025.22,,,no,,,,,,0.002,,"no crossovers",,,,,,,,,"no crossovers found"
+325020250321,SALNTY,pressure,1000,5,2026-10-01,0,additive,g/kg,,,,,,stdw,,,no,,,0,no,,,,2025.22,,,no,,,,,,0.002,,"no crossovers",0.005,,,,,,,,"no crossovers found"
+325020250321,OXYGEN,density,1000,5,2026-10-01,0,relative,%,,,,,,stdw,,,no,,,1,no,,,,2025.22,,,no,,,,,,1,,"no crossovers",1,,,,,,,,"no crossovers found"
+325020250321,NITRAT,density,1000,5,2026-10-01,0,relative,%,,,,,,stdw,,,no,,,1,no,,,,2025.22,,,no,,,,,,1,,"no crossovers",2,,,,,,,,"no crossovers found"
+325020250321,TCARBN,density,1000,5,2026-10-01,0,additive,umol/kg,,,,,,stdw,,,no,,,0,no,,,,2025.22,,,no,,,,,,2,,"no crossovers",4,,,,,,,,"no crossovers found"
+325020250321,N2O,density,1000,5,2026-10-01,0,relative,%,,,,,,stdw,,,no,,,1,no,,,,2025.22,,,no,,,,,,10,,"no crossovers",,,,,,,,,"no crossovers found"
