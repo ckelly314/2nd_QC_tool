@@ -86,6 +86,17 @@ def method(expo):
 # figure unless --include-excluded; always written to the CSV.
 EXCLUDED = {"325020240221", "325020250321", "33H320240201", "33RO20200321"}
 
+# PMEL reference cruises (Bullister-era PMEL N2O). By default the figure shows
+# each other cruise against these, not every pair. A13.5 2010 (experimental N2O)
+# and A16N 2023 (after Bullister) are left out of the reference set.
+REFERENCES = {"33RO20110926",   # A10 2011
+              "33RO20130803",   # A16N 2013
+              "33RO20131223",   # A16S 2013
+              "33RO20150410",   # P16N 2015 leg 1
+              "33RO20150525",   # P16N 2015 leg 2
+              "33RO20161119",   # P18 2016
+              "33RO20180423"}   # I07N 2018
+
 # Placeholder data, to be rerun (QC report §4.1, §5.2)
 PLACEHOLDER = {
     "320620140320": "CCHDO values; rerun with Bonnie's version (x1.016)",
@@ -216,17 +227,36 @@ def basin_of(expo):
             return name
     return None
 
-def plot(df, outdir, include_excluded=False):
+KIND_ORDER = {"refcheck": 0, "vsref": 1, "noref": 2, "all": 1}
+KIND_LABEL = {"refcheck": "PMEL references", "vsref": "vs PMEL reference",
+              "noref": "no PMEL crossover"}
+
+def select_pmel(sel):
+    """Each non-reference cruise against the PMEL references it crosses, plus
+    one row per pair of references, plus cruises that cross no reference."""
+    ref_ref = sel[sel.expocode.isin(REFERENCES) & sel.reference.isin(REFERENCES)].copy()
+    # one direction per reference pair: the later cruise against the earlier one
+    # (expocodes end in the start date, yyyymmdd)
+    ref_ref = ref_ref[ref_ref.expocode.str[-8:] > ref_ref.reference.str[-8:]]
+    ref_ref = ref_ref.assign(kind="refcheck")
+    vs = sel[~sel.expocode.isin(REFERENCES) & sel.reference.isin(REFERENCES)].assign(kind="vsref")
+    orphans = set(sel.expocode) - REFERENCES - set(vs.expocode)
+    no = sel[sel.expocode.isin(orphans)].assign(kind="noref")
+    return pd.concat([ref_ref, vs, no])
+
+def plot(df, outdir, include_excluded=False, all_pairs=False):
     sel = df[df.chosen_run].copy()
     if not include_excluded:
         sel = sel[~sel.excluded]
     sel["basin"] = sel.expocode.map(basin_of)
     sel = sel.dropna(subset=["basin"])
     sel["year"] = sel.expocode.str[-8:-4].astype(int)
+    sel = sel.assign(kind="all") if all_pairs else select_pmel(sel)
+    sel["korder"] = sel.kind.map(KIND_ORDER)
 
     panels = []
     for name, _ in BASINS:
-        sub = sel[sel.basin == name].sort_values(["year", "cruise", "ref_year"])
+        sub = sel[sel.basin == name].sort_values(["korder", "year", "cruise", "ref_year"])
         if len(sub):
             panels.append((name, sub))
 
@@ -243,7 +273,7 @@ def plot(df, outdir, include_excluded=False):
     heights = [len(s) + 1.2 for _, s in panels]
     fig, axes = plt.subplots(len(panels), 1, sharex=True,
                              figsize=(7.2, 0.19 * sum(heights) + 1.5),
-                             gridspec_kw=dict(height_ratios=heights, hspace=0.12))
+                             gridspec_kw=dict(height_ratios=heights, hspace=0.12 if all_pairs else 0.32))
     axes = np.atleast_1d(axes)
 
     for ax, (name, sub) in zip(axes, panels):
@@ -277,6 +307,15 @@ def plot(df, outdir, include_excluded=False):
         ax.set_yticks(y)
         ax.set_yticklabels(labels)
         ax.set_ylim(-0.8, len(sub) - 0.2)
+        if not all_pairs:  # dotted separators and small labels between groups
+            kinds = list(sub.kind)
+            for k in range(len(kinds)):
+                if k == 0 or kinds[k] != kinds[k - 1]:
+                    top = y[k] + 0.5
+                    if k > 0:
+                        ax.axhline(top, color="#bbbbbb", lw=0.6, ls=":", zorder=1)
+                    ax.text(XLIM[1], top - 0.05, KIND_LABEL[kinds[k]], ha="right", va="top",
+                            fontsize=6.5, color="#777777", style="italic")
         ax.set_title(name, loc="left", fontsize=8.5, fontweight="bold", pad=3)
         for s in ("top", "right", "left"):
             ax.spines[s].set_visible(False)
@@ -294,7 +333,12 @@ def plot(df, outdir, include_excluded=False):
     fig.legend(handles=handles, loc="upper center", ncol=2, frameon=False,
                fontsize=7, bbox_to_anchor=(0.55, 1.0))
 
-    notes = ["Shaded band: ±3%. (n/m): stations of the cruise / of the reference in the crossover.",
+    notes = ["Shaded band: ±3%. (n/m): stations of the cruise / of the reference in the crossover."]
+    if not all_pairs:
+        notes.append("PMEL references: " + ", ".join(LABELS[e] for e in sorted(
+            REFERENCES, key=lambda e: LABELS[e])) + ". Each other cruise is shown against the "
+            "references it crosses; cruises crossing none are shown against their own partners.")
+    notes += [
              "Default run: $\\sigma_4$ surfaces below 1500 m, stations within 2° (Atlantic) or 5° (elsewhere); other runs labelled."]
     none = sorted(LABELS[d.split("_")[0]] for d in
                   (os.path.basename(p) for p in glob.glob(os.path.join(XDIR, "*_N2Oref")))
@@ -316,8 +360,9 @@ def plot(df, outdir, include_excluded=False):
                         top=1 - 0.55 / fig.get_figheight(),
                         bottom=(0.6 + 0.12 * nlines) / fig.get_figheight())
     os.makedirs(outdir, exist_ok=True)
+    stem = "N2O_crossover_offsets_allpairs" if all_pairs else "N2O_crossover_offsets"
     for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(outdir, f"N2O_crossover_offsets.{ext}"), dpi=300)
+        fig.savefig(os.path.join(outdir, f"{stem}.{ext}"), dpi=300)
     plt.close(fig)
     return sel
 
@@ -327,10 +372,13 @@ def main():
     ap.add_argument("--outdir", default=os.path.join(HERE, "figures"))
     ap.add_argument("--include-excluded", action="store_true",
                     help="also plot cruises excluded from the data product")
+    ap.add_argument("--all-pairs", action="store_true",
+                    help="plot every pair in both directions (the earlier version) "
+                         "instead of each cruise against the PMEL references")
     a = ap.parse_args()
 
     df = collect()
-    shown = plot(df, a.outdir, a.include_excluded)
+    shown = plot(df, a.outdir, a.include_excluded, a.all_pairs)
     df["in_figure"] = df.index.isin(shown.index)
     cols = ["cruise", "expocode", "ref_cruise", "reference", "offset", "sd",
             "sd_is_floor", "single_station", "n_stations_cruise", "n_stations_ref", "max_dist_km",
